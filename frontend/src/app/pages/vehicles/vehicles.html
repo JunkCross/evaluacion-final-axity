@@ -1,0 +1,142 @@
+<h2>Vehículos</h2>
+
+@if (message()) {
+  <div class="alert success">{{ message() }}</div>
+}
+
+@if (showForm()) {
+  <div class="card">
+    <h3>{{ editingId ? 'Editar vehículo' : 'Nuevo vehículo' }}</h3>
+    <div class="form-grid">
+      <div>
+        <label>Placa</label>
+        <input type="text" [(ngModel)]="form.plate" />
+      </div>
+      <div>
+        <label>Marca</label>
+        <input type="text" [(ngModel)]="form.brand" />
+      </div>
+      <div>
+        <label>Modelo</label>
+        <input type="text" [(ngModel)]="form.model" />
+      </div>
+      <div>
+        <label>Año</label>
+        <input type="number" [(ngModel)]="form.year" />
+      </div>
+      <div>
+        <label>Color</label>
+        <input type="text" [(ngModel)]="form.color" />
+      </div>
+      <div>
+        <label>Asientos</label>
+        <input type="number" [(ngModel)]="form.seats" />
+      </div>
+      <div>
+        <label>Transmisión</label>
+        <select [(ngModel)]="form.transmission">
+          <option value="AUTOMATICA">Automática</option>
+          <option value="MANUAL">Manual</option>
+        </select>
+      </div>
+      <div>
+        <label>Categoría</label>
+        <select [(ngModel)]="form.categoryId" (change)="onCategoryChange()">
+          <option [ngValue]="null">-- Selecciona --</option>
+          @for (cat of categories(); track cat.id) {
+            <option [ngValue]="cat.id">{{ cat.name }} ({{ cat.dailyRate | currency }})</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label>Tarifa por día</label>
+        <input type="number" [(ngModel)]="form.dailyRate" />
+      </div>
+    </div>
+    <label>Observaciones / estado físico</label>
+    <input type="text" [(ngModel)]="form.conditionNotes" />
+
+    @if (error()) {
+      <div class="alert error">{{ error() }}</div>
+    }
+
+    <div class="actions">
+      <button class="btn primary" (click)="save()">Guardar</button>
+      <button class="btn" (click)="showForm.set(false)">Cancelar</button>
+    </div>
+  </div>
+}
+
+@if (statusVehicle(); as v) {
+  <div class="card">
+    <h3>Cambiar estado - {{ v.brand }} {{ v.model }} ({{ v.plate }})</h3>
+    <p>Estado actual: <span class="badge {{ v.status }}">{{ v.status }}</span></p>
+    <div class="form-grid">
+      <div>
+        <label>Nuevo estado</label>
+        <select [(ngModel)]="newStatus">
+          <option value="DISPONIBLE">DISPONIBLE</option>
+          <option value="MANTENIMIENTO">MANTENIMIENTO (falla mecánica)</option>
+        </select>
+      </div>
+    </div>
+    <label>Observaciones</label>
+    <input type="text" [(ngModel)]="statusNotes" />
+
+    @if (error()) {
+      <div class="alert error">{{ error() }}</div>
+    }
+
+    <div class="actions">
+      <button class="btn primary" (click)="saveStatus()">Guardar estado</button>
+      <button class="btn" (click)="statusVehicle.set(null)">Cancelar</button>
+    </div>
+  </div>
+}
+
+@if (error() && !showForm() && !statusVehicle()) {
+  <div class="alert error">{{ error() }}</div>
+}
+
+<div class="toolbar">
+  <span class="muted">Total: {{ vehicles().length }} vehículos</span>
+  <span style="flex:1"></span>
+  <button class="btn primary" (click)="newVehicle()">+ Nuevo vehículo</button>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Placa</th>
+      <th>Vehículo</th>
+      <th>Categoría</th>
+      <th>Transmisión</th>
+      <th>Tarifa/día</th>
+      <th>Estado</th>
+      <th>Observaciones</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (v of vehicles(); track v.id) {
+      <tr>
+        <td>{{ v.plate }}</td>
+        <td>{{ v.brand }} {{ v.model }} {{ v.year }} - {{ v.color }}</td>
+        <td>{{ v.categoryName }}</td>
+        <td>{{ v.transmission }}</td>
+        <td>{{ v.dailyRate | currency }}</td>
+        <td><span class="badge {{ v.status }}">{{ v.status }}</span></td>
+        <td>{{ v.conditionNotes }}</td>
+        <td>
+          <button class="btn small" (click)="edit(v)">Editar</button>
+          @if (v.status !== 'RENTADO') {
+            <button class="btn small" (click)="openStatus(v)">Estado</button>
+            <button class="btn small danger" (click)="remove(v)">Eliminar</button>
+          }
+        </td>
+      </tr>
+    } @empty {
+      <tr><td colspan="8" class="muted">No hay vehículos</td></tr>
+    }
+  </tbody>
+</table>
