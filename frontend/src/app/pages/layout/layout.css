@@ -1,0 +1,38 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: #1f3a5f;
+  color: white;
+  padding: 12px 24px;
+}
+
+.navbar a {
+  color: #cfd9e6;
+  text-decoration: none;
+}
+
+.navbar a.active {
+  color: white;
+  font-weight: bold;
+  border-bottom: 2px solid white;
+}
+
+.brand {
+  font-weight: bold;
+  margin-right: 20px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user {
+  font-size: 14px;
+}
+
+.content {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
