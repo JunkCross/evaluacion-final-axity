@@ -1,0 +1,27 @@
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.stat {
+  text-align: center;
+  color: #555;
+}
+
+.stat span {
+  display: block;
+  font-size: 30px;
+  font-weight: bold;
+  color: #1f3a5f;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.toolbar label {
+  margin: 0;
+}

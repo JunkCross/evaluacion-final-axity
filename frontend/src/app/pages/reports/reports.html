@@ -1,0 +1,101 @@
+<h2>Reportes</h2>
+
+@if (availability(); as a) {
+  <div class="summary">
+    <div class="card stat"><span>{{ a.total }}</span>Vehículos</div>
+    <div class="card stat"><span>{{ a.available }}</span>Disponibles</div>
+    <div class="card stat"><span>{{ a.rented }}</span>Rentados</div>
+    <div class="card stat"><span>{{ a.maintenance }}</span>En mantenimiento</div>
+  </div>
+}
+
+<div class="tabs">
+  <button class="btn" [class.primary]="tab() === 'realizadas'" (click)="tab.set('realizadas')">Rentas realizadas</button>
+  <button class="btn" [class.primary]="tab() === 'activas'" (click)="tab.set('activas')">Rentas activas</button>
+  <button class="btn" [class.primary]="tab() === 'disponibilidad'" (click)="tab.set('disponibilidad')">Disponibilidad</button>
+</div>
+
+@if (error()) {
+  <div class="alert error">{{ error() }}</div>
+}
+
+@switch (tab()) {
+  @case ('realizadas') {
+    <div class="toolbar">
+      <label>Desde</label>
+      <input type="date" [(ngModel)]="from" style="width:170px" />
+      <label>Hasta</label>
+      <input type="date" [(ngModel)]="to" style="width:170px" />
+      <button class="btn primary" (click)="loadRentals()">Consultar</button>
+    </div>
+    @if (rentalReport(); as rep) {
+      <p>Rentas en el periodo: <strong>{{ rep.count }}</strong> — Monto total: <strong>{{ rep.totalAmount | currency }}</strong></p>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Cliente</th><th>Vehículo</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          @for (r of rep.rentals; track r.id) {
+            <tr>
+              <td>{{ r.id }}</td>
+              <td>{{ r.customerName }}</td>
+              <td>{{ r.vehicleDescription }} ({{ r.plate }})</td>
+              <td>{{ r.startDate | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ r.endDate | date: 'dd/MM/yyyy' }}</td>
+              <td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+              <td>{{ (r.finalTotal ?? r.estimatedTotal) | currency }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="muted">Sin rentas en el periodo</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+  @case ('activas') {
+    @if (activeReport(); as rep) {
+      <p>Rentas activas: <strong>{{ rep.count }}</strong> — Monto estimado: <strong>{{ rep.totalAmount | currency }}</strong></p>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Cliente</th><th>Vehículo</th><th>Inicio</th><th>Entrega programada</th><th>Total estimado</th></tr>
+        </thead>
+        <tbody>
+          @for (r of rep.rentals; track r.id) {
+            <tr>
+              <td>{{ r.id }}</td>
+              <td>{{ r.customerName }}</td>
+              <td>{{ r.vehicleDescription }} ({{ r.plate }})</td>
+              <td>{{ r.startDate | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ r.endDate | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ r.estimatedTotal | currency }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="muted">No hay rentas activas</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+  @case ('disponibilidad') {
+    @if (availability(); as a) {
+      <table>
+        <thead>
+          <tr><th>Placa</th><th>Vehículo</th><th>Categoría</th><th>Tarifa/día</th><th>Observaciones</th></tr>
+        </thead>
+        <tbody>
+          @for (v of a.availableVehicles; track v.id) {
+            <tr>
+              <td>{{ v.plate }}</td>
+              <td>{{ v.brand }} {{ v.model }} {{ v.year }}</td>
+              <td>{{ v.categoryName }}</td>
+              <td>{{ v.dailyRate | currency }}</td>
+              <td>{{ v.conditionNotes }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="muted">No hay vehículos disponibles</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+}

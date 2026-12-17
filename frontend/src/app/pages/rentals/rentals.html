@@ -1,0 +1,153 @@
+<h2>Rentas</h2>
+
+@if (message()) {
+  <div class="alert success">{{ message() }}</div>
+}
+
+@if (showNew()) {
+  <div class="card">
+    <h3>Nueva renta</h3>
+    <div class="form-grid">
+      <div>
+        <label>Cliente</label>
+        <select [(ngModel)]="newRental.customerId">
+          <option [ngValue]="null">-- Selecciona --</option>
+          @for (c of customers(); track c.id) {
+            <option [ngValue]="c.id">{{ c.fullName }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label>Vehículo disponible</label>
+        <select [ngModel]="selectedVehicleId()" (ngModelChange)="selectedVehicleId.set($event)">
+          <option [ngValue]="null">-- Selecciona --</option>
+          @for (v of availableVehicles(); track v.id) {
+            <option [ngValue]="v.id">{{ v.plate }} - {{ v.brand }} {{ v.model }} ({{ v.categoryName }})</option>
+          }
+        </select>
+      </div>
+      <div></div>
+      <div>
+        <label>Fecha inicio</label>
+        <input type="date" [(ngModel)]="newRental.startDate" />
+      </div>
+      <div>
+        <label>Fecha fin</label>
+        <input type="date" [(ngModel)]="newRental.endDate" />
+      </div>
+    </div>
+
+    @if (selectedVehicle(); as v) {
+      <div class="card" style="background:#f7f9fc; margin-top:12px">
+        <strong>Estado actual del vehículo:</strong>
+        <span class="badge {{ v.status }}">{{ v.status }}</span><br />
+        <span class="muted">Observaciones: {{ v.conditionNotes || 'Sin observaciones' }}</span><br />
+        Tarifa: {{ v.dailyRate | currency }} por día —
+        <strong>Total estimado: {{ estimatedTotal() | currency }}</strong>
+      </div>
+    }
+
+    <label>Notas de entrega (gasolina, detalles, etc.)</label>
+    <input type="text" [(ngModel)]="newRental.startNotes" />
+
+    @if (error()) {
+      <div class="alert error">{{ error() }}</div>
+    }
+
+    <div class="actions">
+      <button class="btn primary" (click)="saveRental()">Registrar renta</button>
+      <button class="btn" (click)="showNew.set(false)">Cancelar</button>
+    </div>
+  </div>
+}
+
+@if (returning(); as r) {
+  <div class="card">
+    <h3>Registrar devolución - Renta #{{ r.id }}</h3>
+    <p>
+      {{ r.customerName }} — {{ r.vehicleDescription }} ({{ r.plate }})<br />
+      <span class="muted">Del {{ r.startDate | date: 'dd/MM/yyyy' }} al {{ r.endDate | date: 'dd/MM/yyyy' }}</span>
+    </p>
+    <div class="form-grid">
+      <div>
+        <label>Fecha de devolución</label>
+        <input type="date" [(ngModel)]="returnForm.returnDate" />
+      </div>
+      <div>
+        <label>Estado en que se recibe el vehículo</label>
+        <select [(ngModel)]="returnForm.vehicleStatus">
+          <option value="DISPONIBLE">DISPONIBLE (sin problemas)</option>
+          <option value="MANTENIMIENTO">MANTENIMIENTO (tiene falla)</option>
+        </select>
+      </div>
+    </div>
+    <label>Observaciones del vehículo</label>
+    <input type="text" [(ngModel)]="returnForm.conditionNotes" />
+    <label>Notas de la devolución</label>
+    <input type="text" [(ngModel)]="returnForm.returnNotes" />
+
+    <p><strong>Total a cobrar: {{ finalTotal() | currency }}</strong></p>
+
+    @if (error()) {
+      <div class="alert error">{{ error() }}</div>
+    }
+
+    <div class="actions">
+      <button class="btn primary" (click)="saveReturn()">Registrar devolución</button>
+      <button class="btn" (click)="returning.set(null)">Cancelar</button>
+    </div>
+  </div>
+}
+
+@if (error() && !showNew() && !returning()) {
+  <div class="alert error">{{ error() }}</div>
+}
+
+<div class="toolbar">
+  <select [(ngModel)]="statusFilter" (change)="load()">
+    <option value="">Todas</option>
+    <option value="ACTIVA">Activas</option>
+    <option value="FINALIZADA">Finalizadas</option>
+  </select>
+  <span style="flex:1"></span>
+  <button class="btn primary" (click)="openNew()">+ Nueva renta</button>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Cliente</th>
+      <th>Vehículo</th>
+      <th>Inicio</th>
+      <th>Fin</th>
+      <th>Devolución</th>
+      <th>Total</th>
+      <th>Estado</th>
+      <th>Empleado</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (r of rentals(); track r.id) {
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.customerName }}</td>
+        <td>{{ r.vehicleDescription }}<br /><span class="muted">{{ r.plate }}</span></td>
+        <td>{{ r.startDate | date: 'dd/MM/yyyy' }}</td>
+        <td>{{ r.endDate | date: 'dd/MM/yyyy' }}</td>
+        <td>{{ r.returnDate ? (r.returnDate | date: 'dd/MM/yyyy') : '-' }}</td>
+        <td>{{ (r.finalTotal ?? r.estimatedTotal) | currency }}</td>
+        <td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+        <td>{{ r.employeeName }}</td>
+        <td>
+          @if (r.status === 'ACTIVA') {
+            <button class="btn small primary" (click)="openReturn(r)">Devolver</button>
+          }
+        </td>
+      </tr>
+    } @empty {
+      <tr><td colspan="10" class="muted">No hay rentas</td></tr>
+    }
+  </tbody>
+</table>
